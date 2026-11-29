@@ -1,8 +1,15 @@
 # OBNOTE Project Roadmap
 
-**Status:** 16 / 31 checklist items complete (51.6%) as of November 15, 2026.
+**Status:** 17 / 41 checklist items complete (41.5%) as of November 29, 2026.
 
-This is a prototype roadmap. Done means the core function has been built and tested; this does not mean commercial readiness or that real product content has been licensed.
+This is a prototype roadmap. Done means the core function has been built and tested, or explicitly confirmed by the project owner where noted; this does not mean commercial readiness or that real product content has been licensed. Unchecked items may be partially implemented.
+
+## Operating direction
+
+- Use Shorts for discovery and website traffic; use original long-form IT/desk-tech videos and eligible affiliate links as additional revenue opportunities.
+- Use n8n and deterministic Python/FFmpeg jobs for scheduling, data handling and rendering. Call a low-cost LLM API directly for product selection and writing; keep Hermes optional for development, troubleshooting and maintenance, not a production runtime dependency.
+- Start with low operating costs, validate real audience demand and scale only when results justify the cost. Treat revenue projections as estimates, not guarantees.
+- This roadmap is the shared source of truth for developers and agents. Read the latest `main` version before planning work; check existing implementations first, preserve completed functionality, and update checklist status only when supported by evidence. Reading this file does not itself trigger execution.
 
 ## 1. Foundation — 3 / 4
 
@@ -28,7 +35,7 @@ This is a prototype roadmap. Done means the core function has been built and tes
 - [x] Atomic duplicate-name and duplicate-seller-link prevention
 - [ ] Verify actual seller stock and price changes automatically. **Partially built:** administrator-reported stock/price, private change history, and scheduled stale-record audit. No actual third-party seller check until real approved seller URLs and reliable integration exist.
 
-## 4. Shorts content — 4 / 6
+## 4. Shorts content — 4 / 7
 
 - [x] Branded 1080×1920 silent video template renderer
 - [x] Automatic fact-limited English script + subtitle text generator — deterministic template (AI writing upgrade is pending)
@@ -36,10 +43,12 @@ This is a prototype roadmap. Done means the core function has been built and tes
 - [x] Automatically synthesize original offline English TTS, scene-embedded captions, 1080×1920 MP4 and separate SRT
 - [x] Show product number on final Shorts scene
 - [ ] Add appropriate sponsorship/affiliate disclosure to real promotional videos
+- [ ] Integrate ElevenLabs for higher-quality English narration, retaining offline TTS as a low-cost fallback.
 
-## 5. Automation — 0 / 5
+## 5. Automation — 0 / 6
 
-- [ ] Connect Hermes Agent with the approved product management APIs
+- [ ] Integrate a low-cost LLM API directly for product selection, fact-limited English scripts, titles and descriptions, with structured outputs and token limits. No Hermes/Codex subscription dependency for routine production.
+- [ ] Implement n8n orchestration of the existing product-management API, video generation and publishing steps, using secure backend credentials.
 - [ ] Produce fully verified real-product videos. **Partially implemented:** successful registration now automatically invokes the draft-render workflow using the new product code; tested reusable renderer with fictional demo entries.
 - [ ] Automatically upload videos to YouTube (requires authorized channel connection)
 - [ ] Implement retries and alerting for the full publication pipeline. **Partially implemented:** public catalog API retries transient failures, Actions logs errors, and an optional Discord failure webhook is supported; actual YouTube publishing is not connected.
@@ -47,13 +56,24 @@ This is a prototype roadmap. Done means the core function has been built and tes
 
 **Already automated:** GitHub Actions daily review-date audit (09:07 KST), auto-generated private video drafts after new product registration, reusable rendering workflow tests, and basic network retries. These do **not** imply unattended YouTube publishing.
 
-## 6. Analytics and monetization — 0 / 5
+## 6. Long-form content — 0 / 5
+
+- [ ] Plan original English long-form IT and desk-tech content (e.g. curated product comparisons and explainers) using verified facts; do not claim hands-on testing unless actually performed.
+- [ ] Generate structured long-form scripts, chapters and video metadata with the direct LLM API.
+- [ ] Build a 16:9 FFmpeg rendering pipeline with properly licensed visuals, original narration and subtitles.
+- [ ] Generate matching thumbnails and accurate product-code links with appropriate disclosures.
+- [ ] Test the complete long-form pipeline with real verified products, including editorial quality, rights, factual accuracy and publishing readiness.
+
+## 7. Analytics and monetization — 1 / 8
 
 - [ ] PostHog analytics with transparent privacy disclosures
 - [ ] YouTube views / incoming traffic analytics
-- [ ] Eligible account setup and actual payouts
+- [x] Website AdSense setup / site verification code added (owner-confirmed setup and November 21 commit; approval, active ad serving and payouts not independently verified).
+- [ ] Verify website AdSense approval and ad serving, YouTube Partner Program eligibility, compliant account arrangements and actual payouts separately; follow age, guardian and platform requirements.
 - [ ] Track real affiliate commission revenue
 - [ ] Use verified popular products to inform future content
+- [ ] Implement monthly operating-cost limits and tracking for LLM tokens, TTS, hosting and rendering; stop or defer paid jobs when their budget is exhausted.
+- [ ] Track Shorts and long-form revenue separately, plus eligible affiliate revenue and site ads; calculate actual break-even views and net operating results before increasing production.
 
 ## Verified building blocks
 
