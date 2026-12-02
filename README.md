@@ -1,14 +1,14 @@
-# OBNOTE Website
+# /_> SLASH
 
-An English-language technology and desk-accessory product discovery prototype.
+**Beyond Automation.** SLASH presents the Shorts renderer prototype, catalog maintenance workflows, and site health monitor. The AI Agents section describes planned work.
 
-**Public branded website:** https://obnote.vercel.app/
+[SLASH website](https://slash-agent.vercel.app/) · [Product catalog](https://slash-agent.vercel.app/catalog.html) · [Privacy & Disclosure](https://slash-agent.vercel.app/privacy.html)
 
-**Architecture:** Vercel presents the public branded URL using an external rewrite to the unchanged GitHub Pages origin (`https://wkddbsdn07.github.io/OBNET-WEB/`). This preserves updates to the existing GitHub site without requiring a new Git integration or changing the GitHub account. Do not add a client-side redirect at the origin, as it would redirect the proxied site too.
+The site consists of static HTML and CSS with no build step. The original OBNOTE product catalog lives at `catalog.html`. Both `/?code=1001` and `/index.html?code=1001` open the catalog with the requested product code. Page links, stylesheets, and local images resolve relative to the document so the same files work under the [GitHub Pages repository prefix](https://wkddbsdn07.github.io/OBNET-WEB/).
 
 ## Current architecture
 
-- **GitHub Pages:** hosts `index.html` and `privacy.html`.
+- **GitHub Pages:** hosts the SLASH homepage, product catalog, and privacy notice. The branded host uses a Vercel external rewrite to the Pages origin.
 - **Supabase (Seoul project `bidcctugofnvfilywick`):** authoritative product database.
 - **Public visitors:** read published products only, using a publishable key. Row-level security (RLS) denies public changes.
 - **Product administrators:** add, edit, or delete via privileged backend APIs only. The static website contains **no secret credentials**.
@@ -87,12 +87,13 @@ These are **drafts and diagnostics**, not automatic advertising or monetization.
 
 ## Branded address health monitoring
 
-Production hostname: **https://obnote.vercel.app/**.
+The monitor targets **https://slash-agent.vercel.app/**.
 
-The production deployment is a Vercel **external rewrite** to the existing GitHub Pages site. The Vercel deployment must include the rewrite rules and **must not include a local `index.html`**: the filesystem would take precedence, serving a stale placeholder instead of the current catalog. This issue was fixed and verified from a GitHub-hosted runner.
+The production deployment is a Vercel **external rewrite** to the existing GitHub Pages site. The Vercel deployment must include the rewrite rules and **must not include a local `index.html`**: the filesystem would take precedence, serving a stale placeholder instead of the current Pages homepage. This issue was fixed and verified from a GitHub-hosted runner.
 
 [Check OBNOTE site health](.github/workflows/site-health.yml) runs daily at approximately **09:17 KST** and can also be run manually. It checks:
-- The branded homepage contains the actual product search form (not merely the OBNOTE word).
+- The branded homepage contains the SLASH identity, Projects section, and catalog link.
+- The catalog page contains the product search form, collection, and detail dialog.
 - The privacy page is available.
 - The public read-only Supabase products API responds successfully.
 

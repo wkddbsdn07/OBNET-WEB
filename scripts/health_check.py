@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only OBNOTE production website and Supabase public API health check.
+"""Read-only SLASH production website and Supabase public API health check.
 
 Checks the actual branded production address, not Vercel's deployment metadata.
 Requires no server-side secrets and makes no writes.
@@ -12,8 +12,9 @@ from urllib.request import Request, urlopen
 
 from catalog_http import fetch_json
 
-HOME = "https://obnote.vercel.app/"
-PRIVACY = "https://obnote.vercel.app/privacy.html"
+HOME = "https://slash-agent.vercel.app/"
+CATALOG = HOME + "catalog.html"
+PRIVACY = HOME + "privacy.html"
 DB = "https://bidcctugofnvfilywick.supabase.co"
 
 
@@ -46,8 +47,11 @@ def check_public_catalog(api_key):
 def main():
     errors = []
     for title, action in (
-        ("Branded homepage", lambda: check_page(HOME, ("OBNOTE", 'id="searchForm"'))),
-        ("Privacy notice", lambda: check_page(PRIVACY, ("Privacy", "Supabase"))),
+        ("Branded homepage", lambda: check_page(HOME, (
+            "SLASH", "Beyond Automation.", 'id="projects"', 'href="./catalog.html"',
+        ))),
+        ("Product catalog", lambda: check_page(CATALOG, ('id="searchForm"', 'id="cards"', 'id="backdrop"'))),
+        ("Privacy notice", lambda: check_page(PRIVACY, ("SLASH", "Privacy", "Supabase"))),
         ("Published product API", lambda: check_public_catalog(
             os.environ.get("OBNOTE_SUPABASE_PUBLIC_KEY", "").strip()
         )),
@@ -60,7 +64,7 @@ def main():
             errors.append(title)
 
     report = [
-        "## OBNOTE production health check",
+        "## SLASH production health check",
         "",
         "Checked (UTC): " + datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "Homepage: " + HOME,
@@ -69,7 +73,7 @@ def main():
     if errors:
         report.append("Failed: " + ", ".join(errors))
     else:
-        report.append("Homepage, privacy, and read-only product API are reachable.")
+        report.append("Homepage, catalog, privacy notice, and read-only product API are reachable.")
     filename = os.getenv("GITHUB_STEP_SUMMARY")
     if filename:
         with open(filename, "a", encoding="utf-8") as file:

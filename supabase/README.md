@@ -16,7 +16,7 @@ The CRUD smoke test created a temporary unpublished product, edited it and delet
 
 The browser reads **Supabase** as the sole live product catalog, so deleted or unpublished items cannot reappear from an out-of-date `products.json`. The JSON file is a historical backup only.
 
-The public database key in `index.html` is a publishable key and is permitted in frontend code only because RLS restricts reading to `published=true` products. Neither GitHub Pages nor the frontend has a secret or service-role key.
+The public database key in `catalog.html` is a publishable key and is permitted in frontend code only because RLS restricts reading to `published=true` products. Neither GitHub Pages nor the frontend has a secret or service-role key.
 
 ## GitHub Actions integration
 
