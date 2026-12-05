@@ -14,7 +14,7 @@ class SynthesisTest(unittest.TestCase):
         scenes = []
         start = 0
         for words in ("Meet the demo.", "Concept technology.", "Not a real product.",
-                      "Search by code.", "Find it on OBNOTE."):
+                      "Search by code.", "Find it on SLASH."):
             scenes.append({"start_seconds": start, "end_seconds": start + 2.5,
                            "narration": words})
             start += 2.5

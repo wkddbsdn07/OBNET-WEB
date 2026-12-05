@@ -6,7 +6,7 @@ on:
       - Add OBNOTE product
       - Edit OBNOTE product
       - Delete OBNOTE product
-      - Render OBNOTE Shorts template
+      - Render SLASH Shorts template
       - Audit OBNOTE price and stock reviews
       - Check OBNOTE site health
     types: [completed]

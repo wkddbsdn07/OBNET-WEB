@@ -1,4 +1,4 @@
-name: Verify OBNOTE auto-draft pipeline
+name: Verify SLASH auto-draft pipeline
 
 on:
   push:
@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/verify-reusable-render.yml"
       - ".github/workflows/render-short.yml"
+      - "assets/slash-social.png"
       - "scripts/render_short.py"
       - "scripts/synthesize_short.py"
       - "scripts/generate_short_script.py"

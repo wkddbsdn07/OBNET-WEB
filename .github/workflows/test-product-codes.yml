@@ -12,6 +12,11 @@ on:
       - "tests/test_health_check.py"
       - "scripts/synthesize_short.py"
       - "scripts/render_short.py"
+      - "assets/slash-social.png"
+      - "tests/test_render_short.py"
+      - "scripts/slash_ai_copy.py"
+      - "tests/test_slash_ai_copy.py"
+      - ".github/workflows/render-short.yml"
       - "tests/test_catalog_http.py"
       - "tests/test_synthesize_short.py"
       - "scripts/audit_catalog.py"
@@ -35,6 +40,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install smoke render dependencies
+        run: python -m pip install pillow==11.3.0 imageio-ffmpeg==0.6.0
       - name: Test catalog and management without changing live products
         run: python3 -m unittest discover -s tests -v
       - name: Check all Python scripts compile

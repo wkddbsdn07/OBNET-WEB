@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate an original offline English TTS track and mux with OBNOTE Shorts.
+"""Generate an original offline English TTS track and mux with SLASH Shorts.
 
 Uses Ubuntu's open-source eSpeak NG and imageio-ffmpeg. No uploaded voice,
 music, cloud voice account, or external audio source required.
@@ -96,7 +96,7 @@ def main():
         raise ValueError("Output must not overwrite the silent source video")
     tracks, durations = create_voice_segments(plan, output.parent / "voice-wavs")
     mux_voice(video, tracks, durations, output)
-    print("Created original narrated OBNOTE Shorts:", output)
+    print("Created original narrated SLASH Shorts:", output)
 
 
 if __name__ == "__main__":
