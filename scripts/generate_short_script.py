@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Create original, fact-limited English Shorts narration and SRT subtitles.
 
-This is deterministic templating, NOT AI-generated copy.
-Only uses facts already in the published OBNOTE catalog.
+Production filenames always use deterministic templates.
+The optional OpenAI provider writes a separate review-only text draft.
+Only uses facts already in the published SLASH catalog.
 No external audio, artwork, or third-party text is added.
 """
 import argparse
+from http.client import HTTPException
 import json
 import os
 from pathlib import Path
@@ -18,13 +20,14 @@ DB = "https://bidcctugofnvfilywick.supabase.co"
 DURATIONS = [2.4, 2.2, 2.8, 2.0, 3.0]
 
 
-def fetch_product(code, key):
+def fetch_product(code, key, *, for_review=False):
     if not re.fullmatch(r"[A-Za-z0-9-]{1,24}", code):
         raise ValueError("Invalid product code")
     if not key.startswith("sb_publishable_"):
         raise ValueError("Missing publishable API key")
     q = urlencode({
-        "select": "code,name,tagline,description,features,is_demo,purchase_url",
+        "select": "code,name,tagline,description,features,is_demo," + (
+            "published" if for_review else "purchase_url"),
         "code": "eq." + code, "published": "eq.true"
     })
     result = fetch_json(Request(DB+"/rest/v1/products?"+q,
@@ -49,11 +52,11 @@ def storyboard(product):
              (". ".join(features)+("." if features else "")
               if features else "View the product details using its code."))
     captions = [
-        "Meet " + name + ".",
-        tag + ("." if tag and tag[-1] not in ".!?" else "") if tag else "A fresh desk tech discovery.",
+        "Beyond Automation.",
+        tag + ("." if tag and tag[-1] not in ".!?" else "") if tag else name + ".",
         third,
-        "See it. Search it. Explore it.",
-        "Search OBNOTE for product code " + code + "."
+        "Explore " + name + ".",
+        "Search SLASH for product code " + code + "."
     ]
     script = []
     moment = 0.0
@@ -71,26 +74,30 @@ def storyboard(product):
               else "Check the seller for current details. Affiliate disclosures may apply."}
 
 
+def product_url(code):
+    return "https://wkddbsdn07.github.io/SLASH-WEB/?code=" + code
+
+
 def youtube_metadata(product):
     """Draft copy only; nothing is uploaded or scheduled on YouTube."""
     name = plain(product["name"], 70)
     code = plain(product["code"], 24)
     is_demo = bool(product.get("is_demo"))
-    title = ("OBNOTE Concept Demo | " if is_demo else "Discover ") + name + " #Shorts"
+    title = ("SLASH Concept Demo | " if is_demo else "SLASH | ") + name + " #Shorts"
     title = title[:100]
-    url = "https://obnote.vercel.app/?code=" + code
+    url = product_url(code)
     if is_demo:
         details = "Fictional concept demonstration. This is not a real product or purchase recommendation."
     else:
         details = (
-            "Information shown is based on the OBNOTE product catalog. "
+            "Information shown is based on the SLASH product catalog. "
             "Always verify current specifications, prices and availability with the seller. "
             "Check the website for any affiliate disclosure."
         )
     description = (
         name + "\n\n" + details + "\n\n"
         + "Find the product details using code " + code + ":\n" + url
-        + "\n\n#Shorts #DeskTech #OBNOTE\n"
+        + "\n\n#Shorts #DeskTech #SLASH\n"
     )
     return title, description
 
@@ -114,13 +121,40 @@ def srt_text(plan):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--code", default="1001")
     parser.add_argument("--outdir", default="dist")
+    parser.add_argument("--copy-provider", choices=["openai"],
+                        help="Make one paid text request for an owner-reviewed draft")
     args = parser.parse_args()
-    product = fetch_product(args.code, os.getenv("OBNOTE_SUPABASE_PUBLIC_KEY",""))
-    plan = storyboard(product)
+    catalog_key = os.getenv("OBNOTE_SUPABASE_PUBLIC_KEY", "")
     folder = Path(args.outdir)
+    if args.copy_provider == "openai":
+        from slash_ai_copy import MODEL, request_copy
+
+        try:
+            product = fetch_product(args.code, catalog_key, for_review=True)
+            if not isinstance(product, dict) or product.get("code") != args.code:
+                raise ValueError("Product code mismatch")
+            copy = request_copy(product)
+            plan = storyboard(product)
+            _, description = youtube_metadata(product)
+            review = {
+                "requires_human_review": True, "model": MODEL, "code": args.code,
+                "narration": copy["narration"] + [plan["segments"][-1]["narration"]],
+                "disclosure": plan["disclosure"], "youtube_title": copy["title"],
+                "youtube_description": copy["description"] + "\n\n" + description,
+            }
+            folder.mkdir(parents=True, exist_ok=True)
+            path = folder / f"obnote-{args.code}-openai-review.json"
+            path.write_text(json.dumps(review, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        except (ValueError, OSError, HTTPException, TypeError, KeyError, RecursionError):
+            raise SystemExit("Draft generation failed. A submitted request may have been billed.") from None
+        print("Created text draft for human review before production:", path)
+        return
+
+    product = fetch_product(args.code, catalog_key)
+    plan = storyboard(product)
     folder.mkdir(parents=True, exist_ok=True)
     base = folder / ("obnote-" + args.code)
     (Path(str(base) + "-script.json")).write_text(json.dumps(plan,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")

@@ -12,6 +12,8 @@ class ShortScriptTest(unittest.TestCase):
              "features": ["fictional item"], "is_demo": True}
         result = storyboard(p)
         self.assertEqual(len(result["segments"]), 5)
+        self.assertEqual(result["segments"][0]["caption"], "Beyond Automation.")
+        self.assertEqual(result["segments"][-1]["narration"], "Search SLASH for product code 1001.")
         self.assertIn("Not a real product", result["segments"][2]["narration"])
         self.assertEqual(result["segments"][-1]["end_seconds"], 12.4)
         self.assertEqual(result["mode"], "template_without_ai")
@@ -30,12 +32,14 @@ class ShortScriptTest(unittest.TestCase):
     def test_safe_youtube_metadata(self):
         demo = {"code": "1001", "name": "Orbit Dock", "is_demo": True}
         title, description = youtube_metadata(demo)
-        self.assertIn("Concept Demo", title)
+        self.assertIn("SLASH Concept Demo", title)
         self.assertIn("Fictional", description)
-        self.assertIn("https://obnote.vercel.app/?code=1001", description)
+        self.assertIn("https://wkddbsdn07.github.io/SLASH-WEB/?code=1001", description)
         self.assertNotIn("Buy now", description)
         real = {"code": "1007", "name": "Approved Device", "is_demo": False}
         title, description = youtube_metadata(real)
+        self.assertIn("SLASH", title)
+        self.assertIn("#SLASH", description)
         self.assertIn("verify current", description)
         self.assertIn("affiliate disclosure", description)
 

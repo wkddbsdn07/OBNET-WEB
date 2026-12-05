@@ -1,4 +1,4 @@
-name: Render OBNOTE Shorts template
+name: Render SLASH Shorts template
 
 on:
   workflow_call:
@@ -13,6 +13,10 @@ on:
         type: string
         required: true
         default: "1001"
+      generate_openai_draft:
+        description: "Request one paid GPT-4o mini text draft for a published non-demo product"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -63,18 +67,45 @@ jobs:
         env:
           CODE: ${{ inputs.product_code || '1001' }}
         run: |
-          printf '## OBNOTE Shorts preview\n\n' >> "$GITHUB_STEP_SUMMARY"
+          printf '## SLASH Shorts preview\n\n' >> "$GITHUB_STEP_SUMMARY"
           printf 'Product: %s\n\n' "$CODE" >> "$GITHUB_STEP_SUMMARY"
           printf -- '- MP4 with captions and offline speech\n- MP4 without voice\n- JSON narration plan\n- SRT subtitle file\n\n' >> "$GITHUB_STEP_SUMMARY"
-          printf 'All files are private workflow artifacts (not published to YouTube).\n' >> "$GITHUB_STEP_SUMMARY"
+          printf 'Download the preview files from this run’s artifacts.\n' >> "$GITHUB_STEP_SUMMARY"
       - name: Upload generated Shorts video
         uses: actions/upload-artifact@v4
         with:
-          name: obnote-shorts-preview
+          name: slash-shorts-preview
           path: |
-            dist/*.mp4
-            dist/*.json
-            dist/*.srt
-            dist/*.txt
+            dist/obnote-${{ inputs.product_code || '1001' }}-short.mp4
+            dist/obnote-${{ inputs.product_code || '1001' }}-silent.mp4
+            dist/obnote-${{ inputs.product_code || '1001' }}-script.json
+            dist/obnote-${{ inputs.product_code || '1001' }}-captions.srt
+            dist/obnote-${{ inputs.product_code || '1001' }}-youtube-title.txt
+            dist/obnote-${{ inputs.product_code || '1001' }}-youtube-description.txt
           retention-days: 7
           if-no-files-found: error
+      - name: Generate the requested review draft
+        if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.generate_openai_draft }}
+        env:
+          OBNOTE_SUPABASE_PUBLIC_KEY: sb_publishable_pDN2aE-XfuHPvqvI96_QFw_MAiujlJJ
+          SLASH_OPENAI_API_KEY: ${{ secrets.SLASH_OPENAI_API_KEY }}
+          CODE: ${{ inputs.product_code }}
+        run: |
+          python3 scripts/generate_short_script.py --code "$CODE" --copy-provider openai \
+            --outdir "$RUNNER_TEMP/slash-review"
+      - name: Show text for human review
+        if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.generate_openai_draft }}
+        env:
+          CODE: ${{ inputs.product_code }}
+        run: |
+          python3 - <<'PYTHON'
+          import html
+          import os
+          from pathlib import Path
+
+          folder = Path(os.environ["RUNNER_TEMP"]) / "slash-review"
+          draft = (folder / f"obnote-{os.environ['CODE']}-openai-review.json").read_text()
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              print("## SLASH copy draft for human review", file=summary)
+              print("<pre>" + html.escape(draft) + "</pre>", file=summary)
+          PYTHON

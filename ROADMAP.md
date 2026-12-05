@@ -32,7 +32,7 @@ This is a prototype roadmap. Done means the core function has been built and tes
 - [x] Product photo, description, price, and optional seller-link UI
 - [x] Mobile layout verification
 - [x] Privacy / affiliate disclosures
-- [x] Vercel branded production address (`https://obnote.vercel.app/`) proxied to GitHub Pages; GitHub repository and username unchanged
+- [x] Set up the original branded proxy to GitHub Pages (historical milestone)
 
 ## 3. Product management — 4 / 5
 
@@ -45,7 +45,7 @@ This is a prototype roadmap. Done means the core function has been built and tes
 ## 4. Shorts content — 4 / 7
 
 - [x] Branded 1080×1920 silent video template renderer
-- [x] Automatic fact-limited English script + subtitle text generator — deterministic template (AI writing upgrade is pending)
+- [x] Automatic fact-limited English script + subtitle text generator — deterministic SLASH template with a separate manual, review-only AI copy option
 - [ ] Collect and verify CC BY 2.0 product photos/video assets (or use original OBNOTE-created visuals), with a source and license evidence record for each external asset.
 - [x] Automatically synthesize original offline English TTS, scene-embedded captions, 1080×1920 MP4 and separate SRT
 - [x] Show product number on final Shorts scene
@@ -85,7 +85,7 @@ This is a prototype roadmap. Done means the core function has been built and tes
 
 ## Verified building blocks
 
-- [Public OBNOTE address](https://obnote.vercel.app/) — Vercel reverse-proxies GitHub Pages to keep the website current without changing the GitHub username. The site reads published Supabase products.
+- [Public SLASH site](https://wkddbsdn07.github.io/SLASH-WEB/) — GitHub Pages hosts the site. The site reads published Supabase products.
 - [Product administration](.github/workflows/add-product.yml), [edit](.github/workflows/edit-product.yml), [delete](.github/workflows/delete-product.yml) — secret-backed actions.
 - [Daily price/stock record audit](.github/workflows/audit-catalog.yml) — verifies **review dates**, not real-time seller stock.
 - [Branded narrated video + subtitles + YouTube metadata drafts](.github/workflows/render-short.yml) — generates downloadable MP4, SRT, original script and metadata draft files; no YouTube upload.
@@ -95,6 +95,6 @@ This is a prototype roadmap. Done means the core function has been built and tes
 
 ## Live deployment and monitoring
 
-- Brand URL `https://obnote.vercel.app/` is a verified production Vercel reverse proxy.
-- The initial proxy served a static placeholder at the root because Vercel prioritizes `index.html` over rewrites. A new deployment without a local `index.html` fixed this. The [site health run](https://github.com/wkddbsdn07/OBNET-WEB/actions/runs/43706671880) verified the actual product search form, privacy notice, and read-only Supabase API.
+- The target branded host `slash-agent.vercel.app` currently returns 404. Product links use GitHub Pages pending the separate rewrite fix.
+- The initial proxy served a static placeholder at the root because Vercel prioritizes `index.html` over rewrites. A previous deployment without a local `index.html` fixed that issue at the time. The [site health run](https://github.com/wkddbsdn07/SLASH-WEB/actions/runs/43706671880) verified the actual product search form, privacy notice, and read-only Supabase API.
 - [Daily production health workflow](.github/workflows/site-health.yml) checks actual web page content at approximately 09:17 KST. GitHub scheduled execution may be delayed.
